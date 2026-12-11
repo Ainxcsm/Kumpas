@@ -11,12 +11,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kumpas.mobile.ui.screens.TranslationScreen
 import com.kumpas.mobile.ui.theme.*
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.kumpas.mobile.R
+import com.kumpas.mobile.ui.screens.TranslationScreen
 import com.kumpas.mobile.ui.screens.CalibrationScreen
+import com.kumpas.mobile.ui.screens.CalibrationMetricsScreen
 
 private enum class KumpasTab(
     val label: String,
@@ -118,9 +119,7 @@ fun KumpasApp() {
 
                 KumpasTab.Calibration -> CalibrationScreen()
 
-                KumpasTab.Metrics -> PlaceholderScreen(
-                    title = "Calibration Metrics"
-                )
+                KumpasTab.Metrics -> CalibrationMetricsScreen()
             }
         }
     }
