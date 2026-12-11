@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -35,14 +34,8 @@ fun TranslationScreen() {
     var replyText by remember { mutableStateOf("") }
     val messages = remember {
         mutableStateListOf(
-            ConversationMessage(
-                MessageSender.Signer,
-                "Can you help me?"
-            ),
-            ConversationMessage(
-                MessageSender.Worker,
-                "Yes, how can I help you?"
-            )
+            ConversationMessage(MessageSender.Signer, "Can you help me?"),
+            ConversationMessage(MessageSender.Worker, "Yes, how can I help you?")
         )
     }
 
@@ -81,7 +74,7 @@ fun TranslationScreen() {
 
         Column(
             modifier = Modifier
-                .weight(1f, fill = false)
+                .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(conversationScrollState),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -105,10 +98,7 @@ fun TranslationScreen() {
                 val trimmedMessage = replyText.trim()
                 if (trimmedMessage.isNotEmpty()) {
                     messages.add(
-                        ConversationMessage(
-                            MessageSender.Worker,
-                            trimmedMessage
-                        )
+                        ConversationMessage(MessageSender.Worker, trimmedMessage)
                     )
                     replyText = ""
                 }
@@ -125,25 +115,14 @@ private fun ConversationBubble(message: ConversationMessage) {
 
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isSigner) {
-            Arrangement.Start
-        } else {
-            Arrangement.End
-        }
+        horizontalArrangement = if (isSigner) Arrangement.Start else Arrangement.End
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth(if (isSigner) 0.92f else 0.92f)
-                .background(
-                    bubbleColor,
-                    RoundedCornerShape(20.dp)
-                )
+                .fillMaxWidth(0.92f)
+                .background(bubbleColor, RoundedCornerShape(20.dp))
                 .padding(horizontal = 16.dp, vertical = 13.dp),
-            horizontalAlignment = if (isSigner) {
-                Alignment.Start
-            } else {
-                Alignment.End
-            },
+            horizontalAlignment = if (isSigner) Alignment.Start else Alignment.End,
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Text(
@@ -173,15 +152,8 @@ private fun MessageComposer(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .border(
-                1.dp,
-                Color(0xFFB9B8C7),
-                RoundedCornerShape(15.dp)
-            )
-            .background(
-                Color.White,
-                RoundedCornerShape(15.dp)
-            )
+            .border(1.dp, Color(0xFFB9B8C7), RoundedCornerShape(15.dp))
+            .background(Color.White, RoundedCornerShape(15.dp))
             .padding(start = 15.dp, end = 7.dp, top = 7.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
