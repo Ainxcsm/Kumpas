@@ -5,8 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,43 +16,26 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.kumpas.mobile.R
 import com.kumpas.mobile.ui.components.CameraPreview
 import com.kumpas.mobile.ui.theme.*
 
-private enum class MessageSender {
-    Signer,
-    Worker
-}
-
-private data class ConversationMessage(
-    val sender: MessageSender,
-    val text: String
-)
-
 @Composable
 fun TranslationScreen() {
-    var replyText by remember { mutableStateOf("") }
-    val messages = remember {
-        mutableStateListOf(
-            ConversationMessage(MessageSender.Signer, "Can you help me?"),
-            ConversationMessage(MessageSender.Worker, "Yes, how can I help you?")
-        )
-    }
-
-    val conversationScrollState = rememberScrollState()
-
-    LaunchedEffect(messages.size) {
-        conversationScrollState.animateScrollTo(
-            conversationScrollState.maxValue
-        )
+    var workerMessage by remember {
+        mutableStateOf("Yes, how can I help you?")
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+
         Column(
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -72,134 +55,194 @@ fun TranslationScreen() {
 
         CameraPreview()
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(conversationScrollState),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            messages.forEach { message ->
-                ConversationBubble(message)
-            }
+        TranslationCard()
 
-            Text(
-                text = "Ready for the next sign",
-                color = PrimaryPurple,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
-            )
-        }
-
-        MessageComposer(
-            message = replyText,
-            onMessageChange = { replyText = it },
-            onSend = {
-                val trimmedMessage = replyText.trim()
-                if (trimmedMessage.isNotEmpty()) {
-                    messages.add(
-                        ConversationMessage(MessageSender.Worker, trimmedMessage)
-                    )
-                    replyText = ""
-                }
+        WorkerResponseCard(
+            message = workerMessage,
+            onMessageChange = {
+                workerMessage = it
+            },
+            onClear = {
+                workerMessage = ""
             }
         )
+
+        Spacer(modifier = Modifier.height(4.dp))
     }
 }
 
 @Composable
-private fun ConversationBubble(message: ConversationMessage) {
-    val isSigner = message.sender == MessageSender.Signer
-    val bubbleColor = if (isSigner) LightPurple else Color(0xFFD7F7F2)
-    val label = if (isSigner) "Signer · English" else "Reply"
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isSigner) Arrangement.Start else Arrangement.End
+private fun TranslationCard() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(
+                LightPurple,
+                RoundedCornerShape(16.dp)
+            )
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .background(bubbleColor, RoundedCornerShape(20.dp))
-                .padding(horizontal = 16.dp, vertical = 13.dp),
-            horizontalAlignment = if (isSigner) Alignment.Start else Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = label,
-                color = if (isSigner) PrimaryPurple else Color(0xFF075B5B),
+                text = "English translation",
+                color = TextPrimary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold
             )
 
             Text(
-                text = message.text,
-                color = TextPrimary,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Medium,
-                lineHeight = 25.sp
+                text = "◖))",
+                color = PrimaryPurple,
+                fontSize = 16.sp
+            )
+        }
+
+        Text(
+            text = "Can you help me?",
+            color = TextPrimary,
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = "Translated from sign language",
+            color = TextSecondary,
+            fontSize = 10.sp
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Color(0xFFDED9FF),
+                    RoundedCornerShape(9.dp)
+                )
+                .padding(horizontal = 11.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Text(
+                text = "≋",
+                color = PrimaryPurple,
+                fontSize = 18.sp
+            )
+
+            Text(
+                text = "Listening for the next sign...",
+                color = PrimaryPurple,
+                fontSize = 10.sp
             )
         }
     }
 }
 
 @Composable
-private fun MessageComposer(
+private fun WorkerResponseCard(
     message: String,
     onMessageChange: (String) -> Unit,
-    onSend: () -> Unit
+    onClear: () -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, Color(0xFFB9B8C7), RoundedCornerShape(15.dp))
-            .background(Color.White, RoundedCornerShape(15.dp))
-            .padding(start = 15.dp, end = 7.dp, top = 7.dp, bottom = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+            .border(
+                1.dp,
+                BorderLight,
+                RoundedCornerShape(18.dp)
+            )
+            .background(
+                SurfaceWhite,
+                RoundedCornerShape(18.dp)
+            )
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Text(
+            text = "Type your message",
+            color = TextPrimary,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+
         BasicTextField(
             value = message,
             onValueChange = onMessageChange,
             modifier = Modifier
-                .weight(1f)
-                .defaultMinSize(minHeight = 34.dp)
-                .padding(vertical = 7.dp),
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .background(
+                    Color(0xFFF2EFFB),
+                    RoundedCornerShape(11.dp)
+                )
+                .padding(14.dp),
             textStyle = TextStyle(
-                color = TextPrimary,
-                fontSize = 16.sp
+                color = Color(0xFF17152E),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
             ),
             decorationBox = { innerTextField ->
-                Box {
+                Box(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     if (message.isEmpty()) {
                         Text(
-                            text = "Reply...",
+                            text = "Type your response...",
                             color = TextSecondary,
-                            fontSize = 16.sp
+                            fontSize = 14.sp
                         )
                     }
+
                     innerTextField()
                 }
             }
         )
 
-        Button(
-            onClick = onSend,
-            enabled = message.isNotBlank(),
-            modifier = Modifier.size(46.dp),
-            contentPadding = PaddingValues(0.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryPurple,
-                disabledContainerColor = PrimaryPurple.copy(alpha = 0.45f)
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "↑",
-                color = Color.White,
-                fontSize = 25.sp,
-                fontWeight = FontWeight.Bold
-            )
+            OutlinedButton(
+                onClick = onClear,
+                modifier = Modifier
+                    .weight(0.65f)
+                    .height(46.dp),
+                contentPadding = PaddingValues(4.dp),
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    contentColor = PrimaryPurple
+                )
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.trash),
+                    contentDescription = "Clear message",
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+
+            Button(
+                onClick = {},
+                modifier = Modifier
+                    .weight(1.8f)
+                    .height(46.dp),
+                contentPadding = PaddingValues(4.dp),
+                shape = RoundedCornerShape(10.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = LightPurple,
+                    contentColor = PrimaryPurple
+                )
+            ) {
+                Text(
+                    text = "◖)) Speak",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }
