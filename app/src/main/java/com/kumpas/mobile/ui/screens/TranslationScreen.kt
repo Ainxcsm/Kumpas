@@ -1,4 +1,3 @@
-
 package com.kumpas.mobile.ui.screens
 
 import android.speech.tts.TextToSpeech
